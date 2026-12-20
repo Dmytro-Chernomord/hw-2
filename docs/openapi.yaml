@@ -208,10 +208,21 @@ paths:
         and items without a rating, are newest first. A page past the last one
         answers 200 with an empty `items` array. Unknown query parameters are
         ignored.
+
+        The `type` and `status` filters can be used together: an item must
+        match both. They do not change the order, and `totalItems` and
+        `totalPages` count only the matching items.
       operationId: listMedia
       security:
         - sessionCookie: []
       parameters:
+        - name: type
+          in: query
+          description: |
+            Return only items of this type. Any other value, an empty value,
+            another letter case or a repeated `type` answers 400.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: status
           in: query
           description: Return only items with this status.
@@ -303,6 +314,13 @@ paths:
                     message: "page: Invalid input: expected number, received NaN"
                     errors:
                       page: ["Invalid input: expected number, received NaN"]
+                invalidType:
+                  summary: Wrong type value, such as Book (also empty or repeated)
+                  value:
+                    message: 'type: Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                    errors:
+                      type:
+                        - 'Invalid option: expected one of "book"|"movie"|"series"|"game"'
                 invalidSort:
                   summary: Wrong sort value (also empty or repeated)
                   value:
