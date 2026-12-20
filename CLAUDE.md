@@ -17,7 +17,7 @@ Request flow: router → `validate` → controller → service → Prisma. Exten
 - `authenticate` and `getAuthUser(res)` in `src/middleware/authenticate.ts`: the current user. Cookie helpers `setSessionCookie`, `clearSessionCookie`, `readSessionToken` live in the same file.
 - `hashToken` in `src/helpers/hash-token.ts`: SHA-256 of a session token.
 - `applyCompletionRule` in `src/media/completion-rule.ts`: the single owner of `status`, `rating` and `completedAt`. Every create and update passes through it.
-- `mediaSelect` in `src/media/media.service.ts`: the public shape of a media item (no `userId`). Use it for every media query that returns data.
+- `mediaSelect` in `src/media/media.service.ts`: the public shape of a media item (no `userId`). It is not exported: put every media query that returns data in this file and select with it. Other files use the exported `MediaItem` type.
 - `prisma` in `src/db/prisma.ts`, `env` in `src/config/env.ts`, `logger` in `src/logger.ts`.
 - Errors: `createError(status, message)` from `http-errors`; `errorHandler` in `src/middleware/error-handler.ts` turns them into JSON.
 - Zod schemas: `src/auth/auth.schema.ts` (`registerSchema`, `loginSchema`) and `src/media/media.schema.ts` (`mediaTypeSchema`, `mediaStatusSchema`, `ratingSchema`, `createMediaSchema`, `updateMediaSchema`, `listMediaQuerySchema`, `mediaIdParamsSchema`). Build new fields from these; the enums come from the generated Prisma enums.
@@ -41,3 +41,4 @@ Run after every change; each one must pass:
 - Express 5 forwards rejected promises to `errorHandler`; async handlers need no try/catch wrapper.
 - `npm test` deletes `test.db` and runs `prisma migrate deploy` on it; test files wipe all users in `beforeEach`. `npm run db:reset` deletes all data in `dev.db`.
 - In the Claude Code sandbox, `format:check` exits 2 because Prettier cannot read `.env.example` (`EPERM`); every other file is checked. Outside the sandbox it passes. Treat that one error as environmental; any other output is a real failure.
+- In the Claude Code sandbox, `npm test`, `prisma migrate` and `prisma db seed` fail because they cannot read `.env`. Then ask the user to run `npm test` in their own terminal.
