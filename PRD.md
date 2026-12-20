@@ -8,9 +8,9 @@ A REST API where one person keeps a private list of books, movies, series and ga
 
 - **Accounts:** register with email and password, log in, log out, get the current user. Login sets a session cookie.
 - **Media items:** create, list, read, edit and delete one's own items.
-- **List:** paginated, newest first, optional filter by status, optional sort by rating.
+- **List:** paginated, newest first, optional filters by status and type, optional sort by rating.
 
-Out of scope for now: filter by type, title search, sort by fields other than rating, password change or reset, account deletion, email verification, logging out all sessions, rate limiting.
+Out of scope for now: title search, sort by fields other than rating, password change or reset, account deletion, email verification, logging out all sessions, rate limiting.
 
 ## Business rules
 
@@ -46,6 +46,8 @@ Out of scope for now: filter by type, title search, sort by fields other than ra
 16. The list is newest first unless the client asks to sort by rating. The rating sort is highest first by default; the client may ask for lowest first.
 17. With the rating sort, items without a rating stay in the list and come last in both directions. Items with the same rating, and items without a rating, are newest first.
 18. The rating sort works together with the status filter and pagination. These are errors (400): a sort or direction value that is wrong, empty or given twice, and a direction without the rating sort.
+19. The client may filter the list by one type. The type filter works together with the status filter (an item must match both), the rating sort and pagination. It does not change the order, and the totals count only matching items.
+20. A type filter value that is unknown, empty, in another letter case or given twice is an error (400).
 
 ## Open questions
 
