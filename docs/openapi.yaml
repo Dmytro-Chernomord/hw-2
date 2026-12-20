@@ -201,9 +201,13 @@ paths:
       tags: [media]
       summary: List media items
       description: |
-        Returns one page of the current user's items, newest first. A page
-        past the last one answers 200 with an empty `items` array. Unknown
-        query parameters are ignored.
+        Returns one page of the current user's items, newest first. With
+        `sort=rating`, items are ordered by rating instead: highest first by
+        default, lowest first with `order=asc`. Items without a rating stay in
+        the list and come last in both directions. Items with the same rating,
+        and items without a rating, are newest first. A page past the last one
+        answers 200 with an empty `items` array. Unknown query parameters are
+        ignored.
       operationId: listMedia
       security:
         - sessionCookie: []
@@ -228,6 +232,26 @@ paths:
             minimum: 1
             maximum: 100
             default: 20
+        - name: sort
+          in: query
+          description: |
+            `rating` sorts the list by rating. Without it, the list is newest
+            first. Any other value, an empty value, another letter case or a
+            repeated `sort` answers 400.
+          schema:
+            type: string
+            enum: [rating]
+        - name: order
+          in: query
+          description: |
+            Direction of the rating sort: `desc` is highest rating first, `asc`
+            is lowest rating first. Allowed only with `sort=rating`. Any other
+            value, an empty value, another letter case or a repeated `order`
+            answers 400.
+          schema:
+            type: string
+            enum: [desc, asc]
+            default: desc
       responses:
         "200":
           description: One page of items.
@@ -279,6 +303,24 @@ paths:
                     message: "page: Invalid input: expected number, received NaN"
                     errors:
                       page: ["Invalid input: expected number, received NaN"]
+                invalidSort:
+                  summary: Wrong sort value (also empty or repeated)
+                  value:
+                    message: 'sort: Invalid input: expected "rating"'
+                    errors:
+                      sort: ['Invalid input: expected "rating"']
+                invalidOrder:
+                  summary: Wrong order value, such as DESC (also empty or repeated)
+                  value:
+                    message: 'order: Invalid option: expected one of "desc"|"asc"'
+                    errors:
+                      order: ['Invalid option: expected one of "desc"|"asc"']
+                orderWithoutSort:
+                  summary: Order without sort
+                  value:
+                    message: "order: Allowed only with sort=rating"
+                    errors:
+                      order: [Allowed only with sort=rating]
         "401":
           $ref: "#/components/responses/Unauthorized"
     post:

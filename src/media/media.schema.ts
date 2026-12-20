@@ -28,17 +28,32 @@ export const updateMediaSchema = z
     when: (payload) => payload.issues.length === 0,
   });
 
-export const listMediaQuerySchema = z.object({
-  status: mediaStatusSchema.optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  perPage: z.coerce.number().int().min(1).max(100).default(20),
-});
+// A repeated query key arrives as an array, so these also reject it.
+export const mediaSortSchema = z.literal("rating");
+export const mediaSortOrderSchema = z.enum(["desc", "asc"]);
+
+export const listMediaQuerySchema = z
+  .object({
+    status: mediaStatusSchema.optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    perPage: z.coerce.number().int().min(1).max(100).default(20),
+    sort: mediaSortSchema.optional(),
+    order: mediaSortOrderSchema.optional(),
+  })
+  .refine((query) => query.order === undefined || query.sort !== undefined, {
+    error: "Allowed only with sort=rating",
+    path: ["order"],
+    // Skip when the query already has other errors, such as a wrong sort.
+    when: (payload) => payload.issues.length === 0,
+  });
 
 export const mediaIdParamsSchema = z.object({
   id: z.coerce.number().int().min(1).max(2147483647),
 });
 
 export type MediaStatusValue = z.infer<typeof mediaStatusSchema>;
+export type MediaSort = z.infer<typeof mediaSortSchema>;
+export type MediaSortOrder = z.infer<typeof mediaSortOrderSchema>;
 export type CreateMediaInput = z.infer<typeof createMediaSchema>;
 export type UpdateMediaInput = z.infer<typeof updateMediaSchema>;
 export type ListMediaQuery = z.infer<typeof listMediaQuerySchema>;
